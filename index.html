@@ -281,16 +281,7 @@
       if (!lookup) {
         showStatus("Please enter your 4-digit Profile PIN, email, or WhatsApp number.", "err");
         return;
-      }
-
-      const initData = tg && tg.initData ? tg.initData : "";
-      if (!initData) {
-        showStatus("Open this app inside Telegram so your Telegram ID and signature can be verified.", "err");
-        return;
-      }
-
-      const btn = document.getElementById("verifyBtn");
-      btn.disabled = true;
+  const url = `${APPS_SCRIPT_URL}?action=${action}&pin=${encodeURIComponent(pin)}&deviceId=${encodeURIComponent(getDeviceId())}`;
 
       try {
         const url = `${CONFIG.APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}&pin=${encodeURIComponent(lookup)}&initData=${encodeURIComponent(initData)}`;
