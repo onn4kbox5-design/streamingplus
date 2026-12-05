@@ -2,332 +2,223 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Streamingplus • Netflix Household Pass</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STREAMINGPLUS — Household Verification</title>
   <style>
-    :root {
-      --bg: #0b0b0f;
-      --card: #16161d;
-      --card-2: #1f1f29;
-      --border: #2c2c3a;
-      --accent: #e50914;
-      --accent-hover: #f6121d;
-      --text: #f5f5f7;
-      --muted: #9e9ea8;
-      --success: #22c55e;
-      --danger: #ef4444;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0;
       min-height: 100vh;
-      padding: 16px;
+      background: #0b0b0e;
+      color: #f5f5f7;
       display: flex;
       justify-content: center;
+      padding: 20px 14px;
     }
-
-    .app {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .header {
-      background: linear-gradient(135deg, #1b0d10 0%, var(--card) 70%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      color: var(--accent);
-    }
-
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .tg-pill {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 0.72rem;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
+    .wrap { width: 100%; max-width: 440px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .lookup-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    input {
-      flex: 1;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--accent);
-    }
-
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    button:hover { background: var(--accent-hover); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .btn-secondary {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .btn-secondary:hover { background: #272734; }
-
-    .code-box {
-      background: var(--card-2);
-      border: 1px dashed #3e3e52;
+      background: #16161c;
+      border: 1px solid #282833;
       border-radius: 14px;
       padding: 18px;
-      text-align: center;
+      margin-bottom: 14px;
     }
-
-    .otp-digits {
-      font-size: 2.2rem;
-      font-weight: 800;
-      letter-spacing: 10px;
-      font-variant-numeric: tabular-nums;
-      color: #fff;
-      margin: 6px 0 10px;
+    .brand { color: #e50914; font-weight: 800; letter-spacing: 0.6px; font-size: 20px; }
+    .sub { color: #a1a1aa; font-size: 13px; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #23232d;
+      color: #d4d4d8;
     }
-
-    .meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      font-size: 0.8rem;
-    }
-
-    .meta-item {
-      background: var(--card-2);
+    label { display: block; font-size: 13px; color: #d4d4d8; margin-bottom: 8px; }
+    .row { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      padding: 12px 14px;
       border-radius: 10px;
-      padding: 10px;
+      border: 1px solid #323240;
+      background: #0f0f14;
+      color: #fff;
+      font-size: 16px;
     }
-
-    .meta-k { color: var(--muted); font-size: 0.7rem; }
-    .meta-v { font-weight: 600; margin-top: 2px; word-break: break-word; }
-
-    .status-banner {
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.82rem;
-      line-height: 1.4;
+    button {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #e50914;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #272732;
+      color: #f4f4f5;
+      margin-top: 10px;
+      width: 100%;
+    }
+    .status {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 13px;
       display: none;
     }
-
-    .status-err {
-      display: block;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-
-    .status-ok {
-      display: block;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      color: #86efac;
-    }
-
-    .footer {
+    .status.err { display: block; background: #3a1418; border: 1px solid #7f1d1d; color: #fecaca; }
+    .status.ok { display: block; background: #122b1d; border: 1px solid #166534; color: #bbf7d0; }
+    .code-box {
+      display: none;
       text-align: center;
-      font-size: 0.72rem;
-      color: var(--muted);
-      padding-bottom: 12px;
+      background: #0f0f14;
+      border: 1px solid #2e2e3b;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
     }
+    .code-num {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 8px;
+      color: #ffffff;
+      margin: 6px 0;
+    }
+    .meta { font-size: 12px; color: #a1a1aa; line-height: 1.5; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <div>
-        <div class="brand-title">STREAMINGPLUS</div>
-        <div class="brand-sub">Household Verification &amp; Access Pass</div>
-      </div>
-      <div class="tg-pill" id="tgUserBadge">TG: Guest</div>
+  <div class="wrap">
+    <div class="card">
+      <div class="brand">STREAMINGPLUS</div>
+      <div class="sub">Household Verification &amp; Access Pass</div>
+      <div class="badge" id="deviceBadge">Browser Device Mode</div>
     </div>
 
     <div class="card">
-      <div class="label">Verify Your Slot (Locks to Your Telegram ID)</div>
-      <div class="lookup-row">
-        <input id="lookupInput" type="text" placeholder="4-digit PIN, email, or WhatsApp" autocomplete="off" />
-        <button id="verifyBtn" onclick="fetchPass('getCode')">Unlock</button>
+      <label for="pinInput">Enter Your 4-Digit Profile PIN</label>
+      <div class="row">
+        <input id="pinInput" type="text" inputmode="numeric" maxlength="12" placeholder="e.g. 2325" />
+        <button id="unlockBtn" type="button">Unlock</button>
       </div>
-      <div id="statusBox" class="status-banner"></div>
-    </div>
+      <div id="statusBox" class="status"></div>
 
-    <div class="card" id="resultCard" style="display: none;">
-      <div class="code-box">
-        <div class="label" id="codeMetaLabel">LATEST VERIFICATION CODE</div>
-        <div class="otp-digits" id="otpCode">----</div>
-        <div class="brand-sub" id="codeTimestamp">Timestamp: --</div>
+      <div id="resultPanel" class="hidden">
+        <div class="meta" id="clientMeta" style="margin-top: 14px;"></div>
+        <div id="codeBox" class="code-box">
+          <div style="font-size: 12px; color: #a1a1aa;">LATEST VERIFICATION CODE</div>
+          <div id="codeDisplay" class="code-num">----</div>
+          <button id="copyBtn" type="button" class="btn-secondary" style="margin-top: 6px;">Copy Code</button>
+        </div>
+        <button id="refreshBtn" type="button" class="btn-secondary">Scan Latest Code</button>
       </div>
-
-      <div class="meta-grid">
-        <div class="meta-item">
-          <div class="meta-k">Subscriber &amp; Profile</div>
-          <div class="meta-v" id="clientInfo">--</div>
-        </div>
-        <div class="meta-item">
-          <div class="meta-k">Account &amp; Status</div>
-          <div class="meta-v" id="subStatus">--</div>
-        </div>
-        <div class="meta-item">
-          <div class="meta-k">Netflix Email</div>
-          <div class="meta-v" id="nfEmail">--</div>
-        </div>
-        <div class="meta-item">
-          <div class="meta-k">Locked Telegram ID</div>
-          <div class="meta-v" id="lockedTg">--</div>
-        </div>
-      </div>
-
-      <div class="lookup-row">
-        <button class="btn-secondary" style="flex: 1;" onclick="copyCode()">Copy Code</button>
-        <button style="flex: 1;" onclick="fetchPass('refreshCode')">Scan Latest Code</button>
-      </div>
-    </div>
-
-    <div class="footer">
-      Streamingplus • Protected by Telegram ID Lock &amp; HMAC Signature
     </div>
   </div>
 
   <script>
-    const CONFIG = {
-      APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxh5GP0J4Y2QSaRiMxG_oBj9UNexkgl1CFEZhK_OsBP54VcOyDlbst-szSMxpiCk6BR/exec",
-      SUPPORT_HANDLE: "Streamingplus"
-    };
+    // Replace with your live Google Apps Script Web App /exec URL
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec";
 
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
+    function getDeviceId() {
+      let id = localStorage.getItem("sp_device_id");
+      if (!id) {
+        id = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+        localStorage.setItem("sp_device_id", id);
+      }
+      return id;
     }
 
-    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    document.getElementById("tgUserBadge").textContent = tgUser
-      ? `ID: ${tgUser.id}`
-      : "TG: Browser Mode";
+    const deviceId = getDeviceId();
+    document.getElementById("deviceBadge").textContent = "Device: " + deviceId;
 
-    let currentCode = "";
+    const pinInput = document.getElementById("pinInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const statusBox = document.getElementById("statusBox");
+    const resultPanel = document.getElementById("resultPanel");
+    const clientMeta = document.getElementById("clientMeta");
+    const codeBox = document.getElementById("codeBox");
+    const codeDisplay = document.getElementById("codeDisplay");
 
-    function showStatus(msg, type) {
-      const box = document.getElementById("statusBox");
-      box.textContent = msg;
-      box.className = "status-banner " + (type === "ok" ? "status-ok" : "status-err");
+    const savedPin = localStorage.getItem("sp_saved_pin");
+    if (savedPin) pinInput.value = savedPin;
+
+    function setStatus(msg, type) {
+      statusBox.textContent = msg;
+      statusBox.className = "status " + (type === "ok" ? "ok" : "err");
     }
 
-    async function fetchPass(action) {
-      const lookup = document.getElementById("lookupInput").value.trim();
-      if (!lookup) {
-        showStatus("Please enter your 4-digit Profile PIN, email, or WhatsApp number.", "err");
+    function renderResult(data) {
+      const c = data.client || {};
+      localStorage.setItem("sp_saved_pin", pinInput.value.trim());
+      resultPanel.classList.remove("hidden");
+      clientMeta.innerHTML =
+        "<strong>Client:</strong> " + (c.clientName || "Verified") +
+        " &nbsp;|&nbsp; <strong>Profile:</strong> " + (c.profileName || "-") +
+        "<br><strong>Status:</strong> " + (c.status || "Active") +
+        " (" + (c.daysLeft ?? 0) + " days left)";
+
+      if (data.latestCode) {
+        codeBox.style.display = "block";
+        codeDisplay.textContent = String(data.latestCode).trim();
+        setStatus("Verification code loaded.", "ok");
+      } else {
+        codeBox.style.display = "none";
+        setStatus("Slot verified. Tap 'Scan Latest Code' after requesting the email on your TV.", "ok");
+      }
+    }
+
+    async function callBackend(action) {
+      const pin = pinInput.value.trim();
+      if (!pin) {
+        setStatus("Please enter your Profile PIN.", "err");
         return;
-  const url = `${APPS_SCRIPT_URL}?action=${action}&pin=${encodeURIComponent(pin)}&deviceId=${encodeURIComponent(getDeviceId())}`;
+      }
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_DEPLOYMENT_ID")) {
+        setStatus("Set your APPS_SCRIPT_URL inside index.html before testing.", "err");
+        return;
+      }
+
+      unlockBtn.disabled = true;
+      refreshBtn.disabled = true;
+      setStatus(action === "refreshCode" ? "Scanning latest code..." : "Verifying PIN...", "ok");
 
       try {
-        const url = `${CONFIG.APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}&pin=${encodeURIComponent(lookup)}&initData=${encodeURIComponent(initData)}`;
+        const url =
+          APPS_SCRIPT_URL +
+          "?action=" + encodeURIComponent(action) +
+          "&pin=" + encodeURIComponent(pin) +
+          "&deviceId=" + encodeURIComponent(deviceId);
+
         const res = await fetch(url);
         const data = await res.json();
 
-        if (!data.ok) {
-          document.getElementById("resultCard").style.display = "none";
-          showStatus(data.message || "Unable to verify access.", "err");
+        if (!data || !data.ok) {
+          setStatus((data && data.message) || "Verification failed.", "err");
           return;
         }
-
-        const c = data.client;
-        const codeObj = data.latestCode;
-        currentCode = codeObj && codeObj.code ? codeObj.code : "----";
-
-        document.getElementById("otpCode").textContent = currentCode;
-        document.getElementById("codeTimestamp").textContent = codeObj
-          ? `Logged: ${codeObj.timestamp} (${codeObj.status})`
-          : "No recent code logged yet — tap Scan Latest Code.";
-        document.getElementById("clientInfo").textContent = `${c.clientName} (${c.profileName})`;
-        document.getElementById("subStatus").textContent = `${c.status} • ${c.daysLeft}d left`;
-        document.getElementById("nfEmail").textContent = c.netflixEmail;
-        document.getElementById("lockedTg").textContent = c.lockedTgId;
-
-        document.getElementById("resultCard").style.display = "flex";
-        showStatus(`Verified and locked to Telegram ID ${c.lockedTgId}.`, "ok");
-
-        if (tg && tg.HapticFeedback) {
-          tg.HapticFeedback.notificationOccurred("success");
-        }
+        renderResult(data);
       } catch (err) {
-        showStatus("Network or Apps Script error: " + err.message, "err");
+        setStatus("Network or script error: " + err.message, "err");
       } finally {
-        btn.disabled = false;
+        unlockBtn.disabled = false;
+        refreshBtn.disabled = false;
       }
     }
 
-    function copyCode() {
-      if (!currentCode || currentCode === "----") return;
-      navigator.clipboard?.writeText(currentCode);
-      showStatus(`Copied code ${currentCode} to clipboard.`, "ok");
-      if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred("medium");
-      }
-    }
+    unlockBtn.addEventListener("click", () => callBackend("unlock"));
+    refreshBtn.addEventListener("click", () => callBackend("refreshCode"));
+    copyBtn.addEventListener("click", () => {
+      const code = codeDisplay.textContent.trim();
+      if (!code || code === "----") return;
+      navigator.clipboard?.writeText(code);
+      setStatus("Copied code " + code + " to clipboard.", "ok");
+    });
   </script>
 </body>
 </html>
