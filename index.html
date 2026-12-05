@@ -282,11 +282,15 @@
         showStatus("Please enter your 4-digit Profile PIN, email, or WhatsApp number.", "err");
         return;
       }
-
-      const initData = tg && tg.initData ? tg.initData : "";
-      if (!initData) {
-        showStatus("Open this app inside Telegram so your Telegram ID and signature can be verified.", "err");
-        return;
+// Generates and saves a permanent ID for this phone's browser
+function getDeviceId() {
+  let id = localStorage.getItem('sp_device_id');
+  if (!id) {
+    id = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+    localStorage.setItem('sp_device_id', id);
+  }
+  return id;
+}
       }
 
       const btn = document.getElementById("verifyBtn");
