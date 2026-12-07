@@ -222,3 +222,25 @@
   </script>
 </body>
 </html>
+function renderScanResult(containerEl, data) {
+  containerEl.innerHTML = "";
+
+  if (data && data.url) {
+    const safeUrl = String(data.url);
+    containerEl.innerHTML = `
+      <p>Verification link ready. Tap below to open Netflix and view your code:</p>
+      <a href="${safeUrl.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer"
+         style="display:inline-block;padding:12px 18px;background:#e50914;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;">
+        Open Get Code Page
+      </a>
+    `;
+    return;
+  }
+
+  if (data && data.code) {
+    containerEl.innerHTML = `<p>Verification Code: <strong>${String(data.code)}</strong></p>`;
+    return;
+  }
+
+  containerEl.innerHTML = `<p>No new verification link found yet. Request the code on your TV, wait a moment, then tap Scan Latest Code again.</p>`;
+}
