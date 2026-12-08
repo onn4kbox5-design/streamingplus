@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STREAMINGPLUS — Household Verification</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -100,7 +100,7 @@
     </div>
 
     <div class="card">
-      <label for="pinInput">Enter Your 4-Digit Profile PIN</label>
+      <label for="pinInput">Profile PIN (Optional)</label>
       <div class="row">
         <input id="pinInput" type="text" inputmode="numeric" maxlength="12" placeholder="e.g. 2325" />
         <button id="unlockBtn" type="button">Unlock</button>
@@ -114,14 +114,16 @@
           <div id="codeDisplay" class="code-num">----</div>
           <button id="copyBtn" type="button" class="btn-secondary" style="margin-top: 6px;">Copy Code</button>
         </div>
+        <div id="scanResultBox" style="margin-top: 12px;"></div>
         <button id="refreshBtn" type="button" class="btn-secondary">Scan Latest Code</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Replace with your live Google Apps Script Web App /exec URL
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxh5GP0J4Y2QSaRiMxG_oBj9UNexkgl1CFEZhK_OsBP54VcOyDlbst-szSMxpiCk6BR/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwwuhPsvbTOyzrl5RIRxD7bdFJ5KH_u7AVJzy5_a8K46CezNBJsLDacwV8OMXQ19pw1lQ/exec";
+    const params = new URLSearchParams(window.location.search);
+    const token = (params.get("t") || "").trim();
 
     function getDeviceId() {
       let id = localStorage.getItem("sp_device_id");
@@ -144,6 +146,7 @@
     const clientMeta = document.getElementById("clientMeta");
     const codeBox = document.getElementById("codeBox");
     const codeDisplay = document.getElementById("codeDisplay");
+    const scanResultBox = document.getElementById("scanResultBox");
 
     const savedPin = localStorage.getItem("sp_saved_pin");
     if (savedPin) pinInput.value = savedPin;
@@ -153,55 +156,87 @@
       statusBox.className = "status " + (type === "ok" ? "ok" : "err");
     }
 
-    function renderResult(data) {
-      const c = data.client || {};
-      localStorage.setItem("sp_saved_pin", pinInput.value.trim());
-      resultPanel.classList.remove("hidden");
-      clientMeta.innerHTML =
-        "<strong>Client:</strong> " + (c.clientName || "Verified") +
-        " &nbsp;|&nbsp; <strong>Profile:</strong> " + (c.profileName || "-") +
-        "<br><strong>Status:</strong> " + (c.status || "Active") +
-        " (" + (c.daysLeft ?? 0) + " days left)";
+    function renderScanResult(containerEl, data) {
+      containerEl.innerHTML = "";
 
-      if (data.latestCode) {
-        codeBox.style.display = "block";
-        codeDisplay.textContent = String(data.latestCode).trim();
-        setStatus("Verification code loaded.", "ok");
-      } else {
-        codeBox.style.display = "none";
-        setStatus("Slot verified. Tap 'Scan Latest Code' after requesting the email on your TV.", "ok");
+      if (data && data.url) {
+        const safeUrl = String(data.url);
+        containerEl.innerHTML = `
+          <p>Verification link ready. Tap below to open Netflix and view your code:</p>
+          <a href="${safeUrl.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer"
+             style="display:inline-block;padding:12px 18px;background:#e50914;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;">
+            Open Get Code Page
+          </a>
+        `;
+        return;
       }
+
+      if (data && data.code) {
+        containerEl.innerHTML = `<p>Verification Code: <strong>${String(data.code)}</strong></p>`;
+        return;
+      }
+
+      containerEl.innerHTML = `<p>No new verification link found yet. Request the code on your TV, wait a moment, then tap Scan Latest Code again.</p>`;
     }
 
-    async function callBackend(action) {
-      const pin = pinInput.value.trim();
-      if (!pin) {
-        setStatus("Please enter your Profile PIN.", "err");
+    function renderResult(data) {
+      resultPanel.classList.remove("hidden");
+      const daysText = data.daysRemaining !== undefined && data.daysRemaining !== null
+        ? `${data.daysRemaining} days left`
+        : "Active";
+      const expiryText = data.expiresLabel ? ` | Expires: ${data.expiresLabel}` : "";
+      const ageText = data.ageMinutes !== undefined ? ` | Age: ${data.ageMinutes}m` : "";
+
+      clientMeta.innerHTML =
+        `<strong>Token:</strong> ${token || "Missing"}` +
+        `<br><strong>Status:</strong> Active (${daysText}${expiryText}${ageText})`;
+
+      if (data.code) {
+        codeBox.style.display = "block";
+        codeDisplay.textContent = String(data.code).trim();
+      } else {
+        codeBox.style.display = "none";
+      }
+
+      renderScanResult(scanResultBox, data);
+      setStatus(data.url ? "Verification link loaded." : "Status checked.", "ok");
+    }
+
+    async function callBackend() {
+      if (!token) {
+        setStatus("Missing token (?t=...) in the portal URL.", "err");
         return;
       }
-      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("REPLACE_WITH_YOUR_DEPLOYMENT_ID")) {
-        setStatus("Set your APPS_SCRIPT_URL inside index.html before testing.", "err");
-        return;
+
+      const pin = pinInput.value.trim();
+      if (pin) {
+        localStorage.setItem("sp_saved_pin", pin);
       }
 
       unlockBtn.disabled = true;
       refreshBtn.disabled = true;
-      setStatus(action === "refreshCode" ? "Scanning latest code..." : "Verifying PIN...", "ok");
+      setStatus("Checking for latest verification link...", "ok");
 
       try {
         const url =
           APPS_SCRIPT_URL +
-          "?action=" + encodeURIComponent(action) +
-          "&pin=" + encodeURIComponent(pin) +
-          "&deviceId=" + encodeURIComponent(deviceId);
+          "?t=" + encodeURIComponent(token) +
+          "&mode=json";
 
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: "no-store" });
         const data = await res.json();
 
         if (!data || !data.ok) {
-          setStatus((data && data.message) || "Verification failed.", "err");
+          resultPanel.classList.remove("hidden");
+          codeBox.style.display = "none";
+          clientMeta.innerHTML =
+            `<strong>Token:</strong> ${token}` +
+            (data && data.expiresLabel ? ` | <strong>Expires:</strong> ${data.expiresLabel}` : "");
+          renderScanResult(scanResultBox, { error: (data && data.error) || "Verification failed." });
+          setStatus((data && data.error) || "Verification failed.", "err");
           return;
         }
+
         renderResult(data);
       } catch (err) {
         setStatus("Network or script error: " + err.message, "err");
@@ -211,36 +246,20 @@
       }
     }
 
-    unlockBtn.addEventListener("click", () => callBackend("unlock"));
-    refreshBtn.addEventListener("click", () => callBackend("refreshCode"));
+    unlockBtn.addEventListener("click", callBackend);
+    refreshBtn.addEventListener("click", callBackend);
     copyBtn.addEventListener("click", () => {
       const code = codeDisplay.textContent.trim();
       if (!code || code === "----") return;
       navigator.clipboard?.writeText(code);
       setStatus("Copied code " + code + " to clipboard.", "ok");
     });
+
+    if (token) {
+      callBackend();
+    } else {
+      setStatus("Missing token (?t=...) in the portal URL.", "err");
+    }
   </script>
 </body>
 </html>
-function renderScanResult(containerEl, data) {
-  containerEl.innerHTML = "";
-
-  if (data && data.url) {
-    const safeUrl = String(data.url);
-    containerEl.innerHTML = `
-      <p>Verification link ready. Tap below to open Netflix and view your code:</p>
-      <a href="${safeUrl.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer"
-         style="display:inline-block;padding:12px 18px;background:#e50914;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;">
-        Open Get Code Page
-      </a>
-    `;
-    return;
-  }
-
-  if (data && data.code) {
-    containerEl.innerHTML = `<p>Verification Code: <strong>${String(data.code)}</strong></p>`;
-    return;
-  }
-
-  containerEl.innerHTML = `<p>No new verification link found yet. Request the code on your TV, wait a moment, then tap Scan Latest Code again.</p>`;
-}
