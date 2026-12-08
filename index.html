@@ -156,14 +156,23 @@
       statusBox.className = "status " + (type === "ok" ? "ok" : "err");
     }
 
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function renderScanResult(containerEl, data) {
       containerEl.innerHTML = "";
 
       if (data && data.url) {
-        const safeUrl = String(data.url);
+        const safeUrl = escapeHtml(String(data.url).trim());
         containerEl.innerHTML = `
           <p>Verification link ready. Tap below to open Netflix and view your code:</p>
-          <a href="${safeUrl.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer"
+          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer"
              style="display:inline-block;padding:12px 18px;background:#e50914;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;">
             Open Get Code Page
           </a>
@@ -172,26 +181,30 @@
       }
 
       if (data && data.code) {
-        containerEl.innerHTML = `<p>Verification Code: <strong>${String(data.code)}</strong></p>`;
+        containerEl.innerHTML = `<p>Verification Code: <strong>${escapeHtml(String(data.code).trim())}</strong></p>`;
         return;
       }
 
-      containerEl.innerHTML = `<p>No new verification link found yet. Request the code on your TV, wait a moment, then tap Scan Latest Code again.</p>`;
+      const fallbackMsg = (data && data.error)
+        ? escapeHtml(String(data.error))
+        : "No new verification link found yet. Request the code on your TV, wait a moment, then tap Scan Latest Code again.";
+      containerEl.innerHTML = `<p>${fallbackMsg}</p>`;
     }
 
     function renderResult(data) {
       resultPanel.classList.remove("hidden");
       const daysText = data.daysRemaining !== undefined && data.daysRemaining !== null
-        ? `${data.daysRemaining} days left`
+        ? `${escapeHtml(data.daysRemaining)} days left`
         : "Active";
-      const expiryText = data.expiresLabel ? ` | Expires: ${data.expiresLabel}` : "";
-      const ageText = data.ageMinutes !== undefined ? ` | Age: ${data.ageMinutes}m` : "";
+      const expiryText = data.expiresLabel ? ` | Expires: ${escapeHtml(data.expiresLabel)}` : "";
+      const ageText = data.ageMinutes !== undefined ? ` | Age: ${escapeHtml(data.ageMinutes)}m` : "";
 
       clientMeta.innerHTML =
-        `<strong>Token:</strong> ${token || "Missing"}` +
+        `<strong>Token:</strong> ${escapeHtml(token || "Missing")}` +
         `<br><strong>Status:</strong> Active (${daysText}${expiryText}${ageText})`;
 
-      if (data.code) {
+      const hasCode = Boolean(data.code && String(data.code).trim());
+      if (hasCode) {
         codeBox.style.display = "block";
         codeDisplay.textContent = String(data.code).trim();
       } else {
@@ -199,7 +212,14 @@
       }
 
       renderScanResult(scanResultBox, data);
-      setStatus(data.url ? "Verification link loaded." : "Status checked.", "ok");
+
+      if (hasCode) {
+        setStatus("Verification code loaded.", "ok");
+      } else if (data.url) {
+        setStatus("Tap Open Get Code Page below to view your code.", "ok");
+      } else {
+        setStatus("Status checked.", "ok");
+      }
     }
 
     async function callBackend() {
@@ -230,8 +250,8 @@
           resultPanel.classList.remove("hidden");
           codeBox.style.display = "none";
           clientMeta.innerHTML =
-            `<strong>Token:</strong> ${token}` +
-            (data && data.expiresLabel ? ` | <strong>Expires:</strong> ${data.expiresLabel}` : "");
+            `<strong>Token:</strong> ${escapeHtml(token)}` +
+            (data && data.expiresLabel ? ` | <strong>Expires:</strong> ${escapeHtml(data.expiresLabel)}` : "");
           renderScanResult(scanResultBox, { error: (data && data.error) || "Verification failed." });
           setStatus((data && data.error) || "Verification failed.", "err");
           return;
@@ -246,6 +266,12 @@
       }
     }
 
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        callBackend();
+      }
+    });
     unlockBtn.addEventListener("click", callBackend);
     refreshBtn.addEventListener("click", callBackend);
     copyBtn.addEventListener("click", () => {
